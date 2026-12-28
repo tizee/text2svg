@@ -400,8 +400,10 @@ impl TextBuilder {
             }
         }
 
-        // Add final letter spacing if the last char wasn't space-like
-        max_x += if !prev_space_glyph { letter_space } else { 0.0 };
+        // Preserve positive trailing space without cutting into the last glyph.
+        if !prev_space_glyph && letter_space > 0.0 {
+            max_x += letter_space;
+        }
 
         // Calculate final bounding box using i16 for consistency with Rect
         let bbox = Rect {
@@ -587,6 +589,23 @@ mod tests {
             &mut shards,
         );
         bbox.width()
+    }
+
+    #[test]
+    fn negative_spacing_does_not_shrink_the_last_glyph() {
+        let mut fc = create_test_font_config();
+        let single = line_width_no_autospace("G", &fc);
+        let normal = line_width_no_autospace("SVG", &fc);
+        let metrics = fc.get_font_by_style(&FontStyle::Regular).unwrap().metrics();
+        let em =
+            fc.get_size() as f32 * metrics.units_per_em as f32 / (metrics.ascent - metrics.descent);
+
+        fc.set_letter_space(-0.2);
+        let compact = line_width_no_autospace("SVG", &fc);
+        // Three glyphs have only two gaps. Allow for rounding to whole pixels.
+        assert!(compact >= normal - (2.0 * 0.2 * em).ceil() as i16);
+        assert!(compact < normal);
+        assert_eq!(line_width_no_autospace("G", &fc), single);
     }
 
     #[test]
