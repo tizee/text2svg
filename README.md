@@ -175,6 +175,11 @@ text2svg --font-file SourceHanSerifSC-VF.otf --list-axes      # -> wght  min=250
 text2svg --font "Arial" --list-features
 ```
 
+Multi-line text (use actual line breaks; literal `\n` stays unchanged):
+```bash
+printf 'Multi-line\nText Animation\n' | text2svg --font Arial --animation draw -o animated.svg
+```
+
 File with syntax highlighting:
 ```bash
 text2svg --file script.js --highlight --theme "base16-ocean.dark" --output code.svg

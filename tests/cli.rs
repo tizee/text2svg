@@ -131,6 +131,26 @@ fn debug_output_goes_to_stderr_not_stdout() {
 // ============================================================
 
 #[test]
+fn explicit_line_breaks_without_pixel_width() {
+    for (text, lines) in [("A\nB", 2), ("A\r\nB", 2), ("A\n\nB", 3), (r"A\nB", 1)] {
+        let output = text2svg_cmd()
+            .args([text, "--font", test_font(), "--size", "32", "--output", "-"])
+            .output()
+            .expect("failed to run text2svg");
+        assert!(output.status.success(), "{output:?}");
+        let svg = String::from_utf8(output.stdout).unwrap();
+        if lines > 1 {
+            assert_eq!(svg.matches("<use ").count(), 2);
+            assert!(svg.contains(&format!("height=\"{}\"", lines * 32)));
+            assert!(svg.contains(&format!("translate(0, {})", (lines - 1) * 32)));
+        } else {
+            assert_eq!(svg.matches("<use ").count(), 4);
+            assert!(!svg.contains("translate("));
+        }
+    }
+}
+
+#[test]
 fn output_dash_writes_svg_to_stdout() {
     let output = text2svg_cmd()
         .args(["Hello", "--font", test_font(), "--output", "-"])

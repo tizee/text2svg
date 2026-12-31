@@ -834,7 +834,9 @@ pub fn render_text_to_svg(
             render_config.get_font_style(),
         )
     } else {
-        vec![text.to_string()]
+        text.split('\n')
+            .map(|line| line.strip_suffix('\r').unwrap_or(line).to_owned())
+            .collect()
     };
 
     // If we have multiple lines, use the multiline builder
