@@ -194,12 +194,12 @@ pub fn layout(prepared: &PreparedLineBreak, max_width: f32) -> Vec<LineRange> {
 /// Extract the text content for a line range from the analysis.
 pub fn line_text(analysis: &TextAnalysis, range: &LineRange) -> String {
     let mut text = String::new();
-    for i in range.start..range.end {
-        let seg = &analysis.segments[i];
+    let segments = &analysis.segments[range.start..range.end];
+    for (i, seg) in segments.iter().enumerate() {
         match seg.kind {
             SegmentKind::SoftHyphen => {
                 // Soft hyphens are invisible unless at line end
-                if i == range.end - 1 {
+                if i + 1 == segments.len() {
                     text.push('-');
                 }
             }
